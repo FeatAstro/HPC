@@ -41,7 +41,14 @@ copies, fields) with the limit of Amdahl's law.
 Layout of `PIC/src/`: `vec3.hpp` (3D vector), `grid` (periodic Yee grid, derivatives, shape
 function), `population` (the ions: loader, push, deposit), `field_solver` (Ampère, Ohm, Faraday),
 `hybrid` (one time step), `initial_conditions` and `main.cpp` (the cases and the program),
-`stopwatch.hpp` (timing). The tests (Python, through pybind11) are kept locally.
+`stopwatch.hpp` (timing).
+
+The tests are in `PIC/tests/`, one file per test. They are written in Python and call the C++ code
+through `PIC/python/bindings.cpp`. They need `numpy` and `pybind11` (on Debian: `pybind11-dev`):
+
+```sh
+python3 -m unittest discover -s tests -v
+```
 
 ## Hydro — Two-cloud collision
 

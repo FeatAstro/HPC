@@ -37,11 +37,10 @@ add_executable(hybrid src/main.cpp)
 target_link_libraries(hybrid PRIVATE pic_core)
 target_compile_options(hybrid PRIVATE -Wall -Wextra)
 
-# The Python module and the tests are not on GitHub.
-if(EXISTS ${CMAKE_SOURCE_DIR}/python/bindings.cpp)
-    find_package(Python COMPONENTS Interpreter Development REQUIRED)
-    find_package(pybind11 CONFIG REQUIRED)
-
+# Without pybind11, the program is built but not the tests.
+find_package(Python COMPONENTS Interpreter Development)
+find_package(pybind11 CONFIG)
+if(pybind11_FOUND)
     pybind11_add_module(pic python/bindings.cpp)
     target_link_libraries(pic PRIVATE pic_core)
 

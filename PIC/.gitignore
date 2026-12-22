@@ -21,6 +21,7 @@ bench/
 old/
 instructions.txt
 CLAUDE.md
-tests/
-python/
+
+# Output of the runs
+*.csv
 
