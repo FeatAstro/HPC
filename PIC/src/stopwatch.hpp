@@ -3,8 +3,9 @@
 #include <chrono>
 
 // steady_clock only goes forward, whereas the system clock can be reset during a run.
-class Stopwatch {
-public:
+struct Stopwatch {
+    std::chrono::steady_clock::time_point lap_start = std::chrono::steady_clock::now();
+
     // Time since the previous lap (or the creation of the stopwatch); starts a new lap.
     double lap_seconds() {
         const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
@@ -12,7 +13,4 @@ public:
         lap_start = now;
         return elapsed.count();
     }
-
-private:
-    std::chrono::steady_clock::time_point lap_start = std::chrono::steady_clock::now();
 };
