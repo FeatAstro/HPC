@@ -25,7 +25,7 @@ void advance_one_step(Population& ions, Fields& fields, const Grid& grid, const 
         times.particles += stopwatch.lap_seconds();
     }
 
-    // correction: the same fields at the end, from the second prediction
+    // correction
     fields.B = faraday(start.B, mid_step.E, grid, dt);
     fields.E = ohm(moments, fields.B, grid, parameters);
     times.fields += stopwatch.lap_seconds();

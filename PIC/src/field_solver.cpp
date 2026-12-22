@@ -15,10 +15,7 @@ VectorField ampere(const VectorField& B, const Grid& grid) {
     return j;
 }
 
-// Ohm's law divides by the density. A production code would replace an empty node by a small
-// density floor; here an empty node is treated as a mistake in the setup.
-// Written !(n > 0) rather than n <= 0 so that it also stops a run that has blown up: every
-// comparison with NaN is false.
+// !(n > 0) rather than n <= 0, to catch NaN too: every comparison with NaN is false.
 static void check_density_is_positive(const ScalarField& density) {
     for (double n : density) {
         if (!(n > 0.0)) {
@@ -40,7 +37,7 @@ VectorField ohm(const Moments& moments, const VectorField& B, const Grid& grid, 
     const double eta = parameters.resistivity;
     const double nu = parameters.hyper_resistivity;
 
-    // Ex lives at the cell centres, with By and Bz: the node quantities are averaged there.
+    // Ex lives at the cell centres, with By and Bz.
     const ScalarField n_centre = average_at_cell_centres(n, grid);
     const ScalarField uy_centre = average_at_cell_centres(u.y, grid);
     const ScalarField uz_centre = average_at_cell_centres(u.z, grid);
@@ -48,7 +45,7 @@ VectorField ohm(const Moments& moments, const VectorField& B, const Grid& grid, 
     const ScalarField jz_centre = average_at_cell_centres(j.z, grid);
     const ScalarField dn_dx = derivative_at_cell_centres(n, grid);
 
-    // Ey and Ez live on the nodes, with the moments and Bx: By and Bz are averaged there.
+    // Ey and Ez live on the nodes, with the moments and Bx.
     const ScalarField By_node = average_at_nodes(B.y, grid);
     const ScalarField Bz_node = average_at_nodes(B.z, grid);
     const ScalarField laplacian_jy = laplacian_at_nodes(j.y, grid);
@@ -64,13 +61,13 @@ VectorField ohm(const Moments& moments, const VectorField& B, const Grid& grid, 
 
         E.y[i] = -(u.z[i] * B.x[i] - u.x[i] * Bz_node[i])  // -u x B
                  + j.z[i] * B.x[i] / n[i]                  // + j x B / n
-                 + eta * j.y[i]                            // + eta j
-                 - nu * laplacian_jy[i];                   // - nu laplacian(j)
+                 + eta * j.y[i]
+                 - nu * laplacian_jy[i];
 
         E.z[i] = -(u.x[i] * By_node[i] - u.y[i] * B.x[i])  // -u x B
                  - j.y[i] * B.x[i] / n[i]                  // + j x B / n
-                 + eta * j.z[i]                            // + eta j
-                 - nu * laplacian_jz[i];                   // - nu laplacian(j)
+                 + eta * j.z[i]
+                 - nu * laplacian_jz[i];
     }
     return E;
 }

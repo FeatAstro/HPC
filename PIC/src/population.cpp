@@ -31,7 +31,7 @@ Population maxwellian_protons(const Grid& grid, int particles_per_cell, const Pr
     return protons;
 }
 
-// Velocity part of the Boris step (slide 7), with the names of the slide.
+// Slide 7, with the notation of the slide.
 static Vec3 boris_velocity_update(const Vec3& v, const Vec3& E, const Vec3& B, double q, double m, double dt) {
     const double half_q_dt_over_m = 0.5 * q * dt / m;
 
@@ -48,32 +48,27 @@ static Vec3 boris_velocity_update(const Vec3& v, const Vec3& E, const Vec3& B, d
     return v_plus + half_q_dt_over_m * E;
 }
 
-// Moves x at speed vx during a time t. The box is periodic: leaving it on one side means coming
-// back on the other.
 static double drift(double x, double vx, double t, const Grid& grid) {
     const double L = grid.length();
-    x = std::fmod(x + vx * t, L);  // the remainder of the division by L, in (-L, L)
+    x = std::fmod(x + vx * t, L);  // in (-L, L)
     if (x < 0.0) x += L;
     if (x >= L) x -= L;  // a tiny negative x can round to exactly L
     return x;
 }
 
-// Ex at the cell centres, Ey and Ez on the nodes.
 static Vec3 electric_field_at(double x, const VectorField& E, const Grid& grid) {
     return {interpolate(E.x, weights_on_cell_centres(x, grid)),
             interpolate(E.y, weights_on_nodes(x, grid)),
             interpolate(E.z, weights_on_nodes(x, grid))};
 }
 
-// Bx on the nodes, By and Bz at the cell centres.
 static Vec3 magnetic_field_at(double x, const VectorField& B, const Grid& grid) {
     return {interpolate(B.x, weights_on_nodes(x, grid)),
             interpolate(B.y, weights_on_cell_centres(x, grid)),
             interpolate(B.z, weights_on_cell_centres(x, grid))};
 }
 
-// A run that is unstable (time step too large) grows until a velocity overflows to inf or NaN;
-// stopping here gives a message instead of a crash when the ions are deposited.
+// Without this check, an unstable run would crash in the deposit with no explanation.
 static void check_velocities_are_finite(const Population& ions) {
     for (std::size_t i = 0; i < ions.x.size(); ++i) {
         if (!std::isfinite(ions.vx[i])) {
@@ -82,10 +77,8 @@ static void check_velocities_are_finite(const Population& ions) {
     }
 }
 
-// Each ion drifts half a step, is accelerated by the fields where it is, then drifts the other half.
 void push(Population& ions, const Fields& fields, const Grid& grid, double dt) {
-    // OpenMP: the particles are shared out between the threads (the cores), each thread pushing its
-    // own block of particles. No two threads write to the same particle, so they cannot collide.
+    // OpenMP: each thread pushes its own block of particles, so no two threads write to the same one.
     #pragma omp parallel for
     for (std::size_t i = 0; i < ions.x.size(); ++i) {
         const double x_mid_step = drift(ions.x[i], ions.vx[i], 0.5 * dt, grid);
@@ -100,12 +93,11 @@ void push(Population& ions, const Fields& fields, const Grid& grid, double dt) {
 
         ions.x[i] = drift(x_mid_step, ions.vx[i], 0.5 * dt, grid);
     }
-    // After the threads, not in them: an error thrown inside a thread would stop the program at once.
+    // Outside the parallel loop: an exception thrown inside a thread would kill the program.
     check_velocities_are_finite(ions);
 }
 
-// The sums the moments are made of. Unlike the moments themselves (which are divisions), sums made
-// by different threads can simply be added.
+// Sums made by different threads can be added; the moments, which are divisions, cannot.
 struct DepositSums {
     ScalarField weight;         // sum_p S w_p = density
     VectorField flux;           // sum_p S w_p v_p
@@ -133,11 +125,9 @@ struct DepositSums {
 };
 
 Moments deposit(const Population& ions, const Grid& grid) {
-    // OpenMP: two threads depositing particles of the same cell would write to the same node at the
-    // same time, and one of the two additions could be lost (a race condition). So each thread
-    // deposits onto its own copy of the sums, and the copies are added afterwards (the reduction).
-    // schedule(static): each thread always gets the same block of particles, and the copies are added
-    // in the order of the threads, so a run gives the same result every time.
+    // OpenMP: two threads adding to the same node at the same time could lose one of the additions
+    // (a race condition), so each thread has its own sums, added together afterwards (the reduction).
+    // schedule(static): each thread always gets the same particles, so every run gives the same result.
     std::vector<DepositSums> sums_of_thread(omp_get_max_threads(), DepositSums(grid));
     #pragma omp parallel for schedule(static)
     for (std::size_t i = 0; i < ions.x.size(); ++i) {

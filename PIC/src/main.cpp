@@ -1,5 +1,5 @@
-// Runs one case of src/initial_conditions.hpp and writes its magnetic field and density to <case>.csv.
-// Usage:  ./hybrid uniform   (or sound, decay, timing)
+// Usage: ./hybrid <case>, with a case of initial_conditions.hpp: uniform, sound, decay or timing.
+// Writes the magnetic field and the density to <case>.csv.
 #include <cstddef>
 #include <fstream>
 #include <iomanip>
@@ -23,9 +23,8 @@ static void write_output(std::ofstream& file, double t, const VectorField& B, co
     file << '\n';
 }
 
-// The wall-clock time of the time loop (not the loading of the ions), and how it splits between
-// the particles and the fields. Amdahl's law: if a fraction p of the time can be split between
-// cores, the run can never be more than 1 / (1 - p) times faster, however many cores are used.
+// Amdahl's law: if only a fraction p of the time is parallel, the run can never be more than
+// 1 / (1 - p) times faster, however many cores are used.
 static void print_timing(double total_seconds, const StepTimes& times, int n_steps, std::size_t n_particles) {
     const double seconds_per_step = total_seconds / n_steps;
     const double rest = total_seconds - times.particles - times.copies - times.fields;

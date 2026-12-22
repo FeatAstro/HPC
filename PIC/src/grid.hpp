@@ -3,9 +3,8 @@
 #include <cmath>
 #include <vector>
 
-// Periodic 1D grid: nx cells of size dx, so the domain is [0, nx dx).
-// Yee layout: a quantity lives either on the nodes, x_i = i dx, or at the cell centres,
-// x_i = (i + 1/2) dx. Cell centre i lies between node i and node i + 1.
+// Periodic, with the Yee layout: a quantity lives either on the nodes, x_i = i dx, or at the cell
+// centres, x_i = (i + 1/2) dx. Cell centre i lies between node i and node i + 1.
 struct Grid {
     int nx;
     double dx;
@@ -28,7 +27,6 @@ struct Fields {
     VectorField E, B;
 };
 
-// The grid repeats itself: point -1 is point nx - 1, and point nx is point 0.
 inline int periodic_index(int i, const Grid& grid) {
     if (i < 0) return i + grid.nx;
     if (i >= grid.nx) return i - grid.nx;
@@ -38,7 +36,7 @@ inline int periodic_index(int i, const Grid& grid) {
 inline int next_point(int i, const Grid& grid) { return periodic_index(i + 1, grid); }
 inline int previous_point(int i, const Grid& grid) { return periodic_index(i - 1, grid); }
 
-// From the nodes to the cell centres and back; centred, so second order in dx.
+// Centred, so second order in dx.
 ScalarField derivative_at_cell_centres(const ScalarField& on_nodes, const Grid& grid);
 ScalarField derivative_at_nodes(const ScalarField& on_cell_centres, const Grid& grid);
 ScalarField average_at_cell_centres(const ScalarField& on_nodes, const Grid& grid);
@@ -51,7 +49,7 @@ struct ShapeWeights {
     double left_weight, right_weight;
 };
 
-// distance_in_cells: how many cells the particle is to the right of point 0.
+// distance_in_cells is measured from point 0.
 inline ShapeWeights shape_weights(double distance_in_cells, const Grid& grid) {
     // -1 left of the first cell centre; nx when x is just below L and the division rounds up.
     const int cells_passed = int(std::floor(distance_in_cells));

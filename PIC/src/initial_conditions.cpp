@@ -5,7 +5,6 @@
 
 const double pi = 3.14159265358979323846;
 
-// A profile that has the same value everywhere.
 static Profile constant(double value) {
     return [value](double) { return value; };
 }
@@ -62,10 +61,8 @@ Setup ion_sound_wave() {
         setup.fields.B.x[i] = Bx;
     }
 
-    // The ions are evenly spaced, so that the only ripple of the density is the one we put: random
-    // positions would add a noise of 1/sqrt(6 N), larger than delta. The ripple is made by heavier
-    // and lighter particles. For it to travel in one direction only, the ions move with it:
-    // u = sound_speed * (n - 1).
+    // Evenly spaced ions, because random positions would add a density noise larger than delta.
+    // The ions move with the ripple, u = sound_speed * (n - 1), so that it travels in one direction only.
     Population& ions = setup.ions;
     for (std::size_t i = 0; i < ions.x.size(); ++i) {
         ions.x[i] = (i + 0.5) * setup.grid.length() / ions.x.size();
