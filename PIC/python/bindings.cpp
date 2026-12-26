@@ -52,6 +52,9 @@ PYBIND11_MODULE(pic, m) {
     m.def("derivative_at_cell_centres", [](const DoubleArray& on_nodes, const Grid& grid) {
         return to_numpy(derivative_at_cell_centres(to_vector(on_nodes), grid));
     }, py::arg("on_nodes"), py::arg("grid"));
+    m.def("derivative_at_nodes", [](const DoubleArray& on_cell_centres, const Grid& grid) {
+        return to_numpy(derivative_at_nodes(to_vector(on_cell_centres), grid));
+    }, py::arg("on_cell_centres"), py::arg("grid"));
 
     m.def("gather_on_nodes", [](const DoubleArray& on_nodes, double x, const Grid& grid) {
         return interpolate(to_vector(on_nodes), weights_on_nodes(x, grid));

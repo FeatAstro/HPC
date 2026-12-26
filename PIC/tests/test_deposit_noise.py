@@ -1,10 +1,17 @@
 """Loading and deposit: the moments on the grid approach the profiles as 1 / sqrt(particles per cell)."""
 import math
+import os
 import unittest
 
+import matplotlib
 import numpy as np
 
 from common import pic
+
+matplotlib.use("Agg")  # draws into a file, without opening a window
+import matplotlib.pyplot as plt  # noqa: E402
+
+PLOT_FILE = os.path.join(os.path.dirname(__file__), "deposit_noise.png")
 
 
 def density_profile(x):
@@ -43,6 +50,21 @@ def fitted_slope(x, y):
     return np.polyfit(np.log(x), np.log(y), 1)[0]
 
 
+def plot_errors(particles_per_cell, all_errors):
+    """The errors against N on log scales, with a line N^-1/2 through the first density error."""
+    plt.figure()
+    for moment, errors in all_errors.items():
+        plt.loglog(particles_per_cell, errors, "o-", label=moment)
+    first_error = all_errors["density"][0]
+    reference = first_error * np.sqrt(particles_per_cell[0] / particles_per_cell)
+    plt.loglog(particles_per_cell, reference, "k--", label=r"$N^{-1/2}$")
+    plt.xlabel("particles per cell N")
+    plt.ylabel("rms error on the nodes")
+    plt.legend()
+    plt.savefig(PLOT_FILE)
+    plt.close()
+
+
 class TestDepositNoise(unittest.TestCase):
 
     def test_moments_approach_the_profiles_as_one_over_square_root_of_particles(self):
@@ -50,6 +72,7 @@ class TestDepositNoise(unittest.TestCase):
         like any average of random numbers."""
         particles_per_cell = np.array([25, 100, 400, 1600])
         all_errors = moment_errors(particles_per_cell)
+        plot_errors(particles_per_cell, all_errors)
         print("\n      N   density  velocity  temperature   (rms errors)", end="")
         for row, count in enumerate(particles_per_cell):
             print(f"\n  {count:5d}  {all_errors['density'][row]:.2e}  {all_errors['velocity'][row]:.2e}"
