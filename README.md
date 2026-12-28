@@ -44,11 +44,28 @@ function), `population` (the ions: loader, push, deposit), `field_solver` (Ampè
 `stopwatch.hpp` (timing).
 
 The tests are in `PIC/tests/`, one file per test. They are written in Python and call the C++ code
-through `PIC/python/bindings.cpp`. They need `numpy` and `pybind11` (on Debian: `pybind11-dev`):
+through `PIC/python/bindings.cpp`. They need `numpy`, `matplotlib` and `pybind11` (on Debian:
+`pybind11-dev`). From `PIC/`, after building:
 
 ```sh
 python3 -m unittest discover -s tests -v
 ```
+
+Each test prints what it measured next to what is expected. Six of them also save a figure in
+`PIC/tests/`:
+
+| Test | Checks | Figure |
+| --- | --- | --- |
+| `test_larmor_radius` | an ion turns in `B` with radius `r_L = m v / (q B)` | `larmor_orbits.png`: x over one turn, against the exact orbit |
+| `test_periodic_box` | an ion leaving on one side comes back on the other | — |
+| `test_derivative` | the grid derivatives, both ways, have an error `dx²/24` | `derivative_at_cell_centres.png`, `derivative_at_nodes.png` |
+| `test_gather` | a straight-line field is read exactly at any ion | — |
+| `test_deposit_noise` | the moments approach the profiles as `1/√N` | `deposit_noise.png`: error against particles per cell |
+| `test_ohm` | `-u×B` and the Hall term of Ohm's law | — |
+| `test_openmp` | 1 and 4 threads give the same result | — |
+| `test_uniform_plasma` | nothing changes in a uniform plasma at rest | — |
+| `test_sound_wave` | the ripple oscillates at `ω = √T_e` | `sound_wave.png`: density at x = 0, against `δ cos ωt` |
+| `test_resistive_decay` | each mode fades at `η k² + ν k⁴` | `resistive_decay.png`: the two modes, against `e^(−γt)` |
 
 ## Hydro — Two-cloud collision
 
