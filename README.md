@@ -76,12 +76,9 @@ Two cold, dense clouds in pressure balance with a hot medium fly at each other.
 ```sh
 cd Hydro
 python3 gudanov2d.py        # the collision, saves collision_*.png
-python3 sod_test.py         # Sod shock tube against the exact solution, saves sod_test.png
 ```
 
 - `gudanov2d.py` — the solver and the collision run.
-- `exact_riemann.py` — exact solution of the 1D Riemann problem, for the test.
-- `sod_test.py` — the test: Sod shock tube with HLL and HLLC against the exact solution.
 - `gudanov2d_professor.py` — the professor's reference code, kept for comparison.
 
 Needs `numpy` and `matplotlib`.
